@@ -1,2 +1,2 @@
 @echo off
-python src\%*
+python %*

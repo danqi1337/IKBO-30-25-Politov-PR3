@@ -37,3 +37,16 @@ class MachineTests(unittest.TestCase):
         from pathlib import Path
         rows = parse(Path('examples/xor.yaml').read_text())
         self.assertEqual(run(b''.join(map(encode, rows)))[102], 10)
+
+    def test_vectors(self):
+        """Check three seven-element vectors."""
+        from assembler import encode
+        from interpreter import run
+        from pathlib import Path
+        vectors = ([1, 2, 3, 4, 5, 6, 7], [0, 32, 63, 64, 127, 255, 1024],
+                   [31, 33, 42, 100, 200, 500, 2047])
+        for index, values in enumerate(vectors, 1):
+            path = Path(f'examples/vector{index}.yaml')
+            memory = run(b''.join(map(encode, parse(path.read_text()))))
+            self.assertEqual([memory[i] for i in range(100, 107)],
+                             [v ^ 32 for v in values])
