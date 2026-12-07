@@ -30,6 +30,17 @@ def parse_row(row):
     return (opcode, *args)
 
 
+def encode(row):
+    """Pack fields in little-endian order."""
+    opcode = row[0]
+    _, size, widths = next(s for s in SPECS.values() if s[0] == opcode)
+    word, shift = opcode, OP_BITS
+    for value, width in zip(row[1:], widths):
+        word |= value << shift
+        shift += width
+    return word.to_bytes(size, 'little')
+
+
 def main():
     """Read source and display intermediate fields."""
     cli = argparse.ArgumentParser()
@@ -38,9 +49,11 @@ def main():
     cli.add_argument('-t', '--test', action='store_true')
     args = cli.parse_args()
     rows = parse(Path(args.input).read_text(encoding='utf-8'))
+    Path(args.output).write_bytes(b"".join(map(encode, rows)))
+    print(f"Instructions: {len(rows)}")
     if args.test:
         for row in rows:
-            print(', '.join(f'{k}={v}' for k, v in zip('ABCD', row)))
+            print(', '.join(f'0x{v:02X}' for v in encode(row)))
 
 
 if __name__ == '__main__':
