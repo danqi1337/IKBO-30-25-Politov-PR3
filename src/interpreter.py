@@ -35,6 +35,8 @@ def execute(row, memory):
         memory[c] = memory[memory[b]]
     elif opcode == SPECS['write'][0]:
         memory[memory[b]] = memory[c]
+    elif opcode == SPECS['xor'][0]:
+        memory[b] = memory[c] ^ memory[rest[0]]
     else:
         raise ValueError('Unsupported instruction')
 

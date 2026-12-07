@@ -29,3 +29,11 @@ class MachineTests(unittest.TestCase):
         rows = parse(Path('examples/copy.yaml').read_text())
         memory = run(b''.join(map(encode, rows)))
         self.assertEqual([memory[200], memory[201]], [7, 9])
+
+    def test_xor(self):
+        """Check XOR result in memory."""
+        from assembler import encode
+        from interpreter import run
+        from pathlib import Path
+        rows = parse(Path('examples/xor.yaml').read_text())
+        self.assertEqual(run(b''.join(map(encode, rows)))[102], 10)
