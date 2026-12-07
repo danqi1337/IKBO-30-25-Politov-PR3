@@ -20,3 +20,12 @@ class MachineTests(unittest.TestCase):
                     '3a 0c 00 00 b9 02 00 40 54 00 00 00']
         self.assertEqual([encode(r) for r in rows],
                          [bytes.fromhex(s) for s in expected])
+
+    def test_copy(self):
+        """Copy two values through indirect addressing."""
+        from assembler import encode
+        from interpreter import run
+        from pathlib import Path
+        rows = parse(Path('examples/copy.yaml').read_text())
+        memory = run(b''.join(map(encode, rows)))
+        self.assertEqual([memory[200], memory[201]], [7, 9])
